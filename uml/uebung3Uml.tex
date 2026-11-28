@@ -23,19 +23,33 @@
 \umlclass[x=4, y=0.3, name = rede, scale = 0.5, type = interface]{Rede}{}{getContent(): String \\ getSpeakerId(): int \\ getDate(): LocalDate \\ getAgendaItem(): String \\ getLegislativePeriod(): int \\ getContentId(): String}
 \end{umlpackage}
 \begin{umlpackage}[x=9, y=0, name = database]{database}
-\umlclass[x=0, y=0, name= abgeordneteMongo, scale = 0.5]{AbgeordneteMongo}{-document: Document {"Read Only"}}{+getFirstName(): String \\ +getLastName(): String \\ +getParty(): String \\ +getLegislativePeriods(): List$<$Integer$>$ \\ +getProfession(): String \\ +getBirthdate(): LocalDate \\ +getBirthplace(): String \\ +getGender(): String \\ +getDeathdate: LocalDate \\ +getAcademicTitle(): String \\ +getSalutionTitle(): String \\ +\uline{toDocument(Abgeordnete file): Document} \\ +\uline{toMongo(Document): AbgeordneteMongo}}
-\umlclass[x=0, y=3, name=redeMongo, scale = 0.5]{RedeMongo}{-document: Document {"Read Only"}}{+getContent(): String \\ +getSpeakerId(): int \\ +getDate(): LocalDate \\ +getAgendaItem(): String \\ +getLegislativePeriod(): int \\ +getContentId(): String \\ +\uline{toDocument(Rede file): Document} \\ +\uline{toMongo(Document): RedeMongo}} 
-\umlclass[x=5, y=-0.5, name=connector, scale=0.5]{MongoDBConnector}{-client: MongoClient {"Read Only"} \\ -database: MongoDatabase {"Read Only"}}{+MongoDBConnector(Path configFile): MongoDBConnector \\ +insertIfAbsent(...): boolean \\ +find(...): List$<$Document$>$ \\ +countDocument(...): long \\ +aggregate(...): List$<$Document$>$ \\ +close(): void}
+\umlclass[x=0, y=0, name= abgeordneteMongo, scale = 0.5]{AbgeordneteMongo}{-document: Document {"ReadOnly"}}{+getFirstName(): String \\ +getLastName(): String \\ +getParty(): String \\ +getLegislativePeriods(): List$<$Integer$>$ \\ +getProfession(): String \\ +getBirthdate(): LocalDate \\ +getBirthplace(): String \\ +getGender(): String \\ +getDeathdate: LocalDate \\ +getAcademicTitle(): String \\ +getSalutionTitle(): String \\ +\uline{toDocument(Abgeordnete file): Document} \\ +\uline{toMongo(Document): AbgeordneteMongo}}
+\umlclass[x=0, y=3, name=redeMongo, scale = 0.5]{RedeMongo}{-document: Document {"ReadOnly"}}{+getContent(): String \\ +getSpeakerId(): int \\ +getDate(): LocalDate \\ +getAgendaItem(): String \\ +getLegislativePeriod(): int \\ +getContentId(): String \\ +\uline{toDocument(Rede file): Document} \\ +\uline{toMongo(Document): RedeMongo}} 
+\umlclass[x=5, y=-0.5, name=connector, scale=0.5]{MongoDBConnector}{-client: MongoClient {"ReadOnly"} \\ -database: MongoDatabase {"ReadOnly"}}{+MongoDBConnector(Path configFile): MongoDBConnector \\ +insertIfAbsent(...): boolean \\ +find(...): List$<$Document$>$ \\ +countDocument(...): long \\ +aggregate(...): List$<$Document$>$ \\ +close(): void}
 \end{umlpackage}
 \begin{umlpackage}[x=0, y=-10, name = exceptions]{exceptions}
 \umlclass[x=0, y=0, name = dataexception, scale = 0.5]{DatabaseException}{}{+DatabaseException(...): DatabaseException}
-\umlclass[x=5, y=0, name = exportexception, scale = 0.5]{DatabaseExportException}{}{+DatabaseExportException(...): DatabaseExportException}
-\umlclass[x=0, y=1, name = importexception, scale = 0.5]{DatabaseImportException}{}{+DatabaseImportException(...): DatabaseImportException}
+\umlclass[x=5, y=0, name = exportexception, scale = 0.5]{DataExportException}{}{+DataExportException(...): DataExportException}
+\umlclass[x=0, y=1, name = importexception, scale = 0.5]{DatabImportException}{}{+DataImportException(...): DataImportException}
 \umlclass[x=5, y=1, name = inputtexception, scale = 0.5]{InvalidInputException}{}{+InvalidInputException(...): InvalidInputException}
 
 \end{umlpackage}
 \begin{umlpackage}[x=5, y=-4, name = factory]{factory}
+\umlclass[x=0, y=0, name= factory, scale = 0.5]{Factory}{-connector: MongoDBConnector {"ReadOnly"} \\ -exporter: HtmlExporter{"ReadOnly"}}{+Factory(...): Factory \\ +importData(String filePath): void \\ +findById(int id): Abgeordnete \\ +findByParty(String party): List$<$Abgeordnete$>$ \\ +findBySpeech(int speakerId): List$<$Rede$>$ \\ +findByAge(int minAge, int maxAge): List<Abgeordnete> \\ +countDeputiesByParty(String party): long \\ +countSpeechesByDeputy(int id): long \\ +countAllSpeechesByDeputy(): Map$<$Abgeordnete,Integer$>$ \\ +exportDate(String path): void \\ -getAllPartys(): List$<$String$>$}
 
+\end{umlpackage}
+\begin{umlpackage}[x=9, y=-4.5, name = file]{file}
+\umlclass[x=2, y=-1, name=abgeordnetefile, scale = 0.5]{AbgeordneteFile}{-id: int {"ReadOnly} \\ -firstName: String {"ReadOnly"} \\ -lastName: String {"ReadOnly"} \\ -party: String {"ReadOnly"} \\ -legislativePeriods: ArrayList$<$Integer$>$ {"ReadOnly"} \\ -profession: String {"ReadOnly"} \\ -birthdate: LocalDate {"ReadOnly"} \\
+-birthplace: String {"ReadOnly"} \\ -gender: String {"ReadOnly"} \\ -deathdate: LocalDate {"ReadOnly"} \\ -academicTitle: String {"ReadOnly"} \\ -salutionTitle: String {"ReadOnly"} \\ -speeches: List$<$Rede$>$ {"ReadOnly"}}{+getter($<>$): of all Attributes \\ +toString(): String \\ \#\uline{createAbgeordneteFile(...): AbgeordneteFile}}
+\umlclass[x=6, y=-1, name=redefile, scale = 0.5]{RedeFile}{-content: String {"ReadOnly"} \\ -speakerId: int {"ReadOnly} \\ -date: LocalDate {"ReadOnly"} \\ -agendaItem: String {"ReadOnly"} \\ -legislativePeriod: int \\ -contentId: int {"ReadOnly"}}{+getter($<>$): of all Attributes \\ +toString(): String \\ \#\uline{createRedeFile(...): RedeFile}}
+\umlclass[x=4, y=-4, name=filereader, scale=0.5]{FileReader}{}{\uline{loadDocument(String filePath): List$<$AbgeordneteFile$>$}\\ \uline{periodsToArray(...): ArrayList$<$Integer$>$}}
+\end{umlpackage}
+\begin{umlpackage}[x=0, y=-6, name = htmlexport]{htmlexport}
+\umlclass[x=-2, y=0, name=htmlexport, scale = 0.5, type = interface]{HtmlExport}{}{exportHtml(...): void}
+\umlclass[x=1, y=0, name = htmlexporter, scale = 0.5]{HtmlExporter}{}{+exportHtml(...): void}
+\end{umlpackage}
+\begin{umlpackage}[x=0, y=-2, name = menu]{menu}
+\umlclass[x=0, y=0, name= menu, scale = 0.5]{Menu}{-factory: Factory {"ReadOnly"}}{-Menu(...): Menu \\ -findByParty(String party): void \\ -findById(int id): void \\ -findBySpeech(int speakerId): void \\ -findByAge(int minAge, int maxAge): void \\ -countDeputiesByParty(String party): void \\-countSpeechesByDeputy(int id): void \\ -countAllSpeechesByDeputy(): void \\ +\uline{run(): void}}
 \end{umlpackage}
 
 \end{umlpackage}
