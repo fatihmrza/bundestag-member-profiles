@@ -1,8 +1,5 @@
 package db.bundestag.digital.file;
-import db.bundestag.digital.data.Abgeordnete;
 import db.bundestag.digital.data.Rede;
-import db.bundestag.digital.exceptions.DataImportException;
-import org.bson.json.JsonObject;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.texttechnologylab.utilities.FileUtilities;
@@ -11,16 +8,27 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
+
+/**
+ * FileReader class for defining methods to reading a json file.
+ * @author Fatih Mirza
+ */
 public class FileReader {
 
-
+    /**
+     * creates file reader.
+     */
     public FileReader() {
     }
 
-
+    /**
+     * Reads deputies and their speeches from a JSON file.
+     * @param filePath path to the JSON file
+     * @return the deputies loaded from the file
+     * @throws IOException if the file cannot be read
+     */
     public static List<AbgeordneteFile> loadDocument(String filePath) throws IOException {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd.MM.uuuu");
         File file = new File(filePath);
@@ -32,7 +40,7 @@ public class FileReader {
             String firstName = jsonObject.getString("vorname");
             String lastName = jsonObject.getString("name");
             String party = jsonObject.getString("partei");
-            ArrayList<Integer> legislativePeriods = periodsToArray(jsonObject.getJSONArray("perioden")); // using helping method to convert JSONArray into ArrayList.
+            ArrayList<Integer> legislativePeriods = periodsToArray(jsonObject.getJSONArray("perioden")); // using helper method to convert JSONArray into ArrayList.
             String profession = jsonObject.getString("beruf");
 
             LocalDate birthdate = LocalDate.parse(jsonObject.getString("geburtsdatum"), dateFormat);
@@ -71,10 +79,11 @@ public class FileReader {
     }
 
 
-
-
-
-
+    /**
+     * Converts a JSON array of legislative periods to a list.
+     * @param periodsJson JSON array of legislative periods
+     * @return the legislative periods in the same order
+     */
     private static ArrayList<Integer> periodsToArray(JSONArray periodsJson){
         ArrayList<Integer> periodsArray = new ArrayList<>();
         for (int i =0; i< periodsJson.length(); i++){

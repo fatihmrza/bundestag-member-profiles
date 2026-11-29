@@ -3,6 +3,11 @@ package db.bundestag.digital.data;
 import java.time.LocalDate;
 import java.util.List;
 
+
+/**
+ * interface Abgeordnete class for defining deputy methods.
+ * @author Fatih Mirza
+ */
 public interface Abgeordnete {
 
 

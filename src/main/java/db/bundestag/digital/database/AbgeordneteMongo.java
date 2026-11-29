@@ -1,25 +1,32 @@
 package db.bundestag.digital.database;
 
 import db.bundestag.digital.data.Abgeordnete;
-import db.bundestag.digital.file.AbgeordneteFile;
+
 import org.bson.Document;
 
-import java.lang.reflect.Array;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Defining a deputy which stored in MongoDb.
+ * @author Fatih Mirza
+ */
 public class AbgeordneteMongo implements Abgeordnete {
 
     private final Document document;
 
+    /**
+     * Creates a deputy from a MongoDB document.
+     * @param document deputy document
+     */
     private AbgeordneteMongo(Document document){
         this.document = document;
     }
 
     public int getId(){
-        return document.getInteger("id");
+        return document.getInteger("_id");
     }
 
     public String getFirstName(){
@@ -73,6 +80,11 @@ public class AbgeordneteMongo implements Abgeordnete {
         return document.getString("salution_title");
     }
 
+    /**
+     * Converts a deputy to a MongoDB document.
+     * @param file deputy to convert
+     * @return the deputy document
+     */
     public static Document toDocument(Abgeordnete file){
         int id = file.getId();
         String firstName = file.getFirstName();
@@ -102,6 +114,11 @@ public class AbgeordneteMongo implements Abgeordnete {
                 .append("salution_title", salutionTitle);
     }
 
+    /**
+     * Creates a deputy instance from a MongoDB document.
+     * @param document deputy document
+     * @return the deputy instance
+     */
     public static AbgeordneteMongo toMongo(Document document){
         return new AbgeordneteMongo(document);
     }

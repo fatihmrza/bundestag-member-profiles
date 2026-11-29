@@ -10,14 +10,17 @@ public class RedeMongo implements Rede{
 
     private final Document document;
 
-
+    /**
+     * Creates a speech from a MongoDB document.
+     * @param document speech document
+     */
     private RedeMongo(Document document){
         this.document = document;
     }
 
     @Override
     public String getContent(){
-        return this.document.getString("ccontent");
+        return this.document.getString("content");
     }
 
     @Override
@@ -46,7 +49,11 @@ public class RedeMongo implements Rede{
         return this.document.getString("_id");
     }
 
-
+    /**
+     * Converts a speech to a MongoDB document.
+     * @param file speech to convert
+     * @return the speech document
+     */
     public static Document toDocument(Rede file){
         String content = file.getContent();
         int speakerId = file.getSpeakerId();
@@ -62,7 +69,11 @@ public class RedeMongo implements Rede{
                 .append("date", date)
                 .append("legislative_period", legislativePeriod);
     }
-
+    /**
+     * Creates a speech instance from a MongoDB document.
+     * @param document speech document
+     * @return the speech instance
+     */
     public static RedeMongo toMongo(Document document){
         return new RedeMongo(document);
     }

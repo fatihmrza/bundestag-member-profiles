@@ -10,6 +10,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Writes deputy cards with expandable speech lists and implements HtmlExport.
+ */
 public class HtmlExporter implements HtmlExport {
 
     @Override
@@ -39,9 +42,11 @@ public class HtmlExporter implements HtmlExport {
                    html.append("<li>")
                        .append(speech.getContent())
                        .append("<br>")
-                       .append(speech.getLegislativePeriod())
+                       .append("WP: ").append(speech.getLegislativePeriod())
                        .append("<br>")
                        .append(speech.getDate().format(dateFormat))
+                       .append("<br>")
+                       .append("TOP: ").append(speech.getAgendaItem())
                        .append("<br>")
                        .append("</li>");
                 }

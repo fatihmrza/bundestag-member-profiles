@@ -17,18 +17,33 @@ import org.bson.conversions.Bson;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.*;
 
+/**
+ * Factory class for defining all methods of operations on data.
+ * @author Fatih Mirza
+ */
 public class Factory {
 
     private final MongoDBConnector connector;
     private final HtmlExporter exporter;
 
+    /**
+     * Creates a factory for database operations and HTML export.
+     * @param connector MongoDB connector
+     * @param exporter HTML exporter
+     */
     public Factory(MongoDBConnector connector, HtmlExporter exporter){
         this.connector = connector;
         this.exporter = exporter;
     };
 
+    /**
+     * public method for importing all data's from a file.
+     * @param filePath path of file to import.
+     * @throws DataImportException if the file cannot be read.
+     */
     public void importData (String filePath) throws DataImportException {
         int totalSpeeches = 0;
         int countSpeech = 0;
@@ -38,9 +53,7 @@ public class Factory {
 
             for (AbgeordneteFile deputy : deputies) {
                 Document newAbgeordnete = AbgeordneteMongo.toDocument(deputy);
-                System.out.println("giris");
                 boolean insertedDeputy = connector.insertIfAbsent("abgeordneten", newAbgeordnete);
-                System.out.println("cikis");
                 if (insertedDeputy) {
                     countDeputy += 1;
                 }
@@ -63,16 +76,27 @@ public class Factory {
 
 
     }
+    /**
+     * Finds a deputy by ID.
+     * @param id deputy ID
+     * @return the deputy, or {@code null} if no match is found
+     */
 
-    public List<Abgeordnete> findById(int id ){
-        List<Abgeordnete> filterResults = new ArrayList<>();
+    public Abgeordnete findById(int id ){
         Bson filter = Filters.eq("_id", id);
         List<Document> results = connector.find("abgeordneten", filter);
-        for (Document result: results){
-            filterResults.add(AbgeordneteMongo.toMongo(result));
+        if (results.size() == 0) {
+            return null;
         }
-        return filterResults;
+        return AbgeordneteMongo.toMongo(results.getFirst());
+
+
     }
+    /**
+     * Finds deputies by party.
+     * @param party party name
+     * @return the matching deputies
+     */
 
     public List<Abgeordnete> findByParty(String party){
         List<Abgeordnete> filterResults = new ArrayList<>();
@@ -83,7 +107,11 @@ public class Factory {
         }
         return filterResults;
     }
-
+    /**
+     * Finds speeches by speaker ID.
+     * @param speakerId speaker ID
+     * @return the speeches of the speaker
+     */
     public List<Rede> findBySpeech(int speakerId){
         List<Rede> filterResults = new ArrayList<>();
         Bson filter = Filters.eq("speaker_id", speakerId);
@@ -94,44 +122,70 @@ public class Factory {
         return filterResults;
 
     }
+    /**
+     * Finds deputies in an age range.
+     * @param minAge minimum age, inclusive
+     * @param maxAge maximum age, inclusive
+     * @return the matching deputies
+     */
 
     public List<Abgeordnete> findByAge(int minAge, int maxAge){
         List<Abgeordnete> filterResults = new ArrayList<>();
-        Bson olderThan = Filters.gt("age", minAge);
-        Bson youngerThan = Filters.lt("age", maxAge);
+        LocalDate today = LocalDate.now();
+        Bson olderThan = Filters.gt("birthdate", today.minusYears(maxAge + 1L));
+        Bson youngerThan = Filters.lte("birthdate", today.minusYears(minAge));
         Bson filter = Filters.and(olderThan, youngerThan);
-        List<Document> results = connector.find("abgeordnete", filter);
+        List<Document> results = connector.find("abgeordneten", filter);
         for (Document result : results){
             filterResults.add(AbgeordneteMongo.toMongo(result));
         }
         return filterResults;
     }
 
-
+    /**
+     * Counts deputies in a party.
+     * @param party party name
+     * @return the number of deputies
+     */
     public long countDeputiesByParty(String party){
         Bson filter = Filters.eq("party", party);
         return connector.countDocuments("abgeordneten", filter);
 
     }
-
+    /**
+     * Counts speeches by a deputy.
+     * @param id deputy ID
+     * @return the number of speeches
+     */
     public long countSpeechesByDeputy(int id){
-        Bson filter = Filters.eq("speake_id", id);
+        Bson filter = Filters.eq("speaker_id", id);
         return connector.countDocuments("reden", filter);
     }
 
-
+    /**
+     * Counts speeches for each deputy who has speeches.
+     * @return deputies and their speech counts, ordered from highest to lowest
+     */
     public Map<Abgeordnete, Integer> countAllSpeechesByDeputy(){
         Map<Abgeordnete, Integer> filterResults = new LinkedHashMap<>();
         List<Bson> pipeline = List.of(Aggregates.group("$speaker_id", Accumulators.sum("numberOfSpeech", 1)), Aggregates.sort(Sorts.descending("numberOfSpeech"))); // i did it for just self learning to know how aggregate methods working.
         List<Document> results = connector.aggregate("reden", pipeline);
         for (Document result: results){
-            var speaker = AbgeordneteMongo.toMongo(result);
+            Abgeordnete speaker = findById(result.getInteger("_id"));
+            if (speaker == null){
+                continue;
+            }
             int numberOfSpeech = result.getInteger("numberOfSpeech");
             filterResults.put(speaker, numberOfSpeech);
         }
         return filterResults;
     }
-
+    /**
+     * Exports deputies and speeches to an HTML file.
+     * Deputies are grouped by party and sorted by speech count.
+     * @param path output file path
+     * @throws DataExportException if the HTML file cannot be written
+     */
     public void exportData(String path) throws DataExportException {
         Map<String, Map<Abgeordnete, List<Rede>>> groups = new LinkedHashMap<>();
         for (String party : getAllPartys()){
@@ -166,7 +220,10 @@ public class Factory {
 
     }
 
-
+    /**
+     * helper method for getting all partys from database.
+     * @return the distinct party names in the database
+     */
     private List<String> getAllPartys() {
         List<String> partyLists = new ArrayList<>();
         List<Bson> pipeline = List.of(Aggregates.group("$party"));

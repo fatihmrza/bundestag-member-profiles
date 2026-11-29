@@ -1,8 +1,11 @@
 package db.bundestag.digital.data;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 
+
+/**
+ * interface Rede for defining speech methods.
+ */
 public interface Rede {
 
     String getContent();
