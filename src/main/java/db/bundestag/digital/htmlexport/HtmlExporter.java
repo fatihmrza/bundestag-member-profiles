@@ -17,6 +17,11 @@ public class HtmlExporter implements HtmlExport {
 
     @Override
     public void exportHtml(Map<String, Map<Abgeordnete, List<Rede>>> abgeordneteRedeMap, Path outputPath) throws IOException {
+        Files.writeString(outputPath, buildHtml(abgeordneteRedeMap));
+    }
+
+    private static String buildHtml(
+        Map<String, Map<Abgeordnete, List<Rede>>> abgeordneteRedeMap) {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd.MM.uuuu");
         StringBuilder html = new StringBuilder("""
                 <!doctype html>
@@ -56,8 +61,7 @@ public class HtmlExporter implements HtmlExport {
         }
         html.append("</body>");
         html.append("</html>");
-        Files.writeString(outputPath, html.toString());
-
+        return html.toString();
     }
 
 
