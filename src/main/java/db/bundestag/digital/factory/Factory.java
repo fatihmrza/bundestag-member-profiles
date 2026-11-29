@@ -10,6 +10,7 @@ import db.bundestag.digital.exceptions.DataExportException;
 import db.bundestag.digital.exceptions.DataImportException;
 import db.bundestag.digital.file.AbgeordneteFile;
 import db.bundestag.digital.file.FileReader;
+import db.bundestag.digital.htmlexport.HtmlExport;
 import db.bundestag.digital.htmlexport.HtmlExporter;
 import org.bson.Document;
 import org.bson.conversions.Bson;
@@ -27,7 +28,7 @@ import java.util.*;
 public class Factory {
 
     private final MongoDBConnector connector;
-    private final HtmlExporter exporter;
+    private final HtmlExport exporter;
 
     /**
      * Creates a factory for database operations and HTML export.
