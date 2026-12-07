@@ -1,4 +1,4 @@
-## Exercise 3 - Profiles of the Bundestag Members
+## Profiles of the Bundestag Members
 
 In this exercise I wrote a Java program for processing data about members of the German Bundestag and their speeches. The program reads the data from json file and saves it to mongoDB. I can search the data using the console menu and export data as HTML.
 
